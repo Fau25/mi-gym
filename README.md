@@ -1,6 +1,6 @@
 # Mi Gym
 
-PWA personal de gimnasio (v20).
+PWA personal de gimnasio (v21).
 
 - **Entreno:** ejercicios del día en dos columnas. Al tocar uno se abre con su línea de tiempo de subidas de peso, calculada desde el peso actual. No se registran entrenamientos.
 - **Rutina:** lunes y jueves, pecho, hombro y tríceps; martes y viernes, bíceps, espalda y pierna. Todo a 3 series de 8, editable.

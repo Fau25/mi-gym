@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='v20';
+const VERSION='v21';
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0'),iso=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const dt=s=>new Date(s+'T12:00:00'),fd=s=>dt(s).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
@@ -118,7 +118,6 @@ V.dieta=()=>{const p=D.perfil;if(p.edad<18)return`<h2>Dieta</h2><p>Con menos de 
  return`<h2>Hoy</h2><div class="r">${HAB.map(([k,t])=>`<button data-a="hab" data-v="${k}" class="hab ${h[k]?'on':''}" aria-pressed="${!!h[k]}"><i>${h[k]?'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>':''}</i>${t}</button>`).join('')}</div><p class="mut u-t10">Últimos 7 días: ${HAB.map(([k,t])=>t.toLowerCase()+' '+u.filter(x=>x[k]).length+'/7').join(', ')}. Con 6 de 7 vas muy bien.</p>
 <h2>Tus números en ${FN[m.fa].toLowerCase()}</h2><div class="box lav u-b10"><small>Calorías al día</small><div class="num big">${f(m.k)} <u>kcal</u></div></div><div class="g u-3">${[['Proteína',m.pr,'g'],['Hidratos',m.c,'g'],['Grasas',m.g,'g']].map(([t,n,x])=>`<div class="box"><small>${t}</small><div class="num big">${f(n)} <u>${x}</u></div></div>`).join('')}</div>${m.nota?`<p><b>${m.nota}</b></p>`:''}<p>${ritmo()}</p>
 ${menu()}
-<h2>Desayuno y merienda</h2><table><tbody><tr><th scope="row">Desayuno</th><td>Yogur o leche con avena y fruta, o tostada integral con huevo o pavo</td></tr><tr><th scope="row">Merienda</th><td>Fruta con frutos secos o bocadillo pequeño. Batido si te falta proteína</td></tr></tbody></table>
 <p class="u-t14">Deja 2 o 3 comidas libres a la semana. Cuentan como parte del plan.</p>
 <h2>Suplementos</h2><p><b>Creatina monohidrato:</b> de 3 a 5 g al día, todos los días y a cualquier hora. No hace falta fase de carga. Puede subir la báscula 1 o 2 kg por agua.</p><p><b>Proteína en polvo:</b> un batido de 25 a 30 g solo cuando no llegues con la comida.</p><p class="mut">La creatina puede elevar la creatinina en una analítica: avisa de que la tomas. Si tienes un problema de riñón o tomas medicación, consulta antes con tu médico. Las calorías son una estimación (fórmula de Mifflin-St Jeor).</p>`};
 const HOYG=()=>{const h=iso();return h<INI?INI:h};
