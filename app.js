@@ -1,17 +1,17 @@
 'use strict';
-const VERSION='v21';
+const VERSION='v22';
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0'),iso=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const dt=s=>new Date(s+'T12:00:00'),fd=s=>dt(s).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
 const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:null},f=n=>n==null?'–':(Math.round(n*100)/100).toLocaleString('es-ES');
 // Ejercicios de Mi Gym (ids con número = su dibujo en img/) más pierna. Nombre, series, rep. mínimas y máximas, salto en kg, descanso en s, músculo
 const CAT={g0596:['Aperturas en máquina',3,8,8,2.5,75,'Pecho'],g0757:['Press inclinado en Smith',3,8,8,2.5,120,'Pecho'],g1299:['Press inclinado en máquina',3,8,8,2.5,120,'Pecho'],g0251:['Fondos para pecho (kg de lastre)',3,8,8,2.5,120,'Pecho'],
-g1454:['Press de hombro en máquina',3,8,8,2.5,120,'Hombro'],g0310:['Elevación frontal',3,8,8,1,60,'Hombro'],g0203:['Face pull con cuerda',3,8,8,2.5,60,'Hombro'],g3880:['Elevación lateral en polea',3,8,8,1.25,60,'Hombro'],
-g0430:['Extensión de tríceps de pie',3,8,8,1,75,'Tríceps'],g0241:['Extensión en polea con barra',3,8,8,2.5,75,'Tríceps'],g0194:['Extensión sobre la cabeza en polea',3,8,8,2.5,75,'Tríceps'],
+g1454:['Press de hombro en máquina',3,8,8,2.5,120,'Hombro'],g0310:['Elevación frontal',3,8,8,1,60,'Hombro'],polhom:['Elevación en polea para hombros',3,8,8,1.25,60,'Hombro'],g3880:['Elevación lateral en polea',3,8,8,1.25,60,'Hombro'],
+g0241:['Extensión en polea con barra',3,8,8,2.5,75,'Tríceps'],g0194:['Extensión sobre la cabeza en polea',3,8,8,2.5,75,'Tríceps'],
 g0313:['Curl martillo',3,8,8,1,75,'Bíceps'],g0285:['Curl alterno con mancuernas',3,8,8,1,75,'Bíceps'],g0031:['Curl con barra',3,8,8,2.5,75,'Bíceps'],
 g0239:['Remo sentado en polea',3,8,8,2.5,90,'Espalda'],g0197:['Jalón al pecho',3,8,8,2.5,90,'Espalda'],g0588:['Remo en máquina agarre estrecho',3,8,8,2.5,90,'Espalda'],
 prensa:['Prensa de piernas',3,8,8,5,120,'Pierna'],fem:['Curl femoral',3,8,8,2.5,90,'Pierna'],gem:['Gemelo en máquina',3,8,8,5,60,'Pierna'],hack:['Sentadilla hack',3,8,8,5,120,'Pierna'],ext:['Extensión de cuádriceps',3,8,8,2.5,75,'Pierna'],rum:['Peso muerto rumano',3,8,8,2.5,120,'Pierna'],abd:['Abdominal en máquina o polea',3,8,8,2.5,60,'Abdomen']};
-const EMP='g0596 g0757 g1299 g0251 g1454 g0310 g0203 g3880 g0430 g0241 g0194',TIR='g0313 g0285 g0031 g0239 g0197 g0588';
+const EMP='g0596 g0757 g1299 g0251 g1454 g0310 polhom g3880 g0241 g0194',TIR='g0313 g0285 g0031 g0239 g0197 g0588';
 // Día: id, nombre, ejercicios, día de la semana (1 = lunes), músculos
 const PL={4:[['L','Lunes',EMP,1,'Pecho, hombro y tríceps'],['M','Martes',TIR+' prensa fem gem',2,'Bíceps, espalda y pierna'],['J','Jueves',EMP,4,'Pecho, hombro y tríceps'],['V','Viernes',TIR+' hack rum abd',5,'Bíceps, espalda y pierna']],
 3:[['L','Lunes',EMP,1,'Pecho, hombro y tríceps'],['X','Miércoles',TIR+' prensa fem gem',3,'Bíceps, espalda y pierna'],['V','Viernes','g0757 g1454 g0197 g0588 g0241 g0031 hack rum abd',5,'Cuerpo entero']],
@@ -38,10 +38,16 @@ function limpia(d){const o={},N=(v,a,b)=>typeof v==='number'&&isFinite(v)&&v>=a&
  const m=d['gym/menu'];if(m){const n={};for(let i=1;i<8;i++)n[i]={c:T(m[i]?.c,120),n:T(m[i]?.n,120)};o['gym/menu']=n}
  for(const[k,v]of Object.entries(d)){const[c,f]=k.split('/');if(!v||!FE.test(f||''))continue;if(c==='medidas'&&N(v.kg,35,220))o[k]={f,kg:v.kg,...(N(v.cin,40,200)?{cin:v.cin}:{})};if(c==='dias')o[k]={f,...Object.fromEntries(['crea','prot','com','sue'].map(h=>[h,v[h]===true]))}}
  return o}
+// Cambios de ejercicios pedidos después de tener datos guardados: se aplican al abrir y al importar una copia antigua
+const CAMBIA={g0203:'polhom',g0430:null};
+function migra(d){const r=d['gym/rutina'];if(!r||!Object.keys(CAMBIA).some(k=>r.ex[k]))return d;const n=clon(r);
+ for(const[a,b]of Object.entries(CAMBIA)){if(b&&n.ex[a]&&!n.ex[b]){const[t,s,x,y,inc,de,g]=CAT[b];n.ex[b]={n:t,g,s,a:x,b:y,inc,d:de,kg:null,kgAt:0}}
+  for(const q of n.dias)q.l=[...new Set(q.l.map(i=>i===a?b:i).filter(Boolean))];delete n.ex[a]}
+ n.dias=n.dias.filter(q=>q.l.length);return{...d,'gym/rutina':n}}
 const copiaTxt=()=>JSON.stringify({tipo:'migym-datos',v:VERSION,fecha:iso(),datos:BD});
 async function importa(f){try{const d=JSON.parse(await f.text()),im={};if(!/^migym-(datos|imagenes)$/.test(d?.tipo))throw 0;
   for(const[k,s]of Object.entries(d.img||{}))if(CODIGOS.has(k)&&imgValida(s))im[k]=s;const o=d.tipo==='migym-datos'&&d.datos?limpia(d.datos):{},no=Object.keys(o).length,ni=Object.keys(im).length;if(!no&&!ni)throw 0;
-  if(ni){await imgGuardar(im);Object.assign(IMG,im)}if(no){F={};keep();escribe({...BD,...o});if(BD['gym/perfil']&&BD['gym/rutina'])tab='hoy'}
+  if(ni){await imgGuardar(im);Object.assign(IMG,im)}if(no){F={};keep();escribe(migra({...BD,...o}));if(BD['gym/perfil']&&BD['gym/rutina'])tab='hoy'}
   draw();scrollTo(0,0);say(no&&ni?'Datos e imágenes importados.':no?'Datos importados.':ni+' imágenes importadas.')}catch{say('Ese archivo no es una copia de Mi Gym.',6000)}}
 const INI='2027-01-04',TABS=[['hoy','Entreno','<path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/>'],['rutina','Rutina','<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'],['dieta','Dieta','<path d="M7 3v7a2.5 2.5 0 0 0 5 0V3M9.5 12.5V21M17 21v-7h-2V8c0-3 1.5-5 2-5z"/>'],['progreso','Progreso','<path d="M5 20V12M12 20V5M19 20v-9"/>'],['perfil','Mis datos','<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.600-6 7.500-6s6.700 2 7.500 6"/>']];
 const D={perfil:undefined,rutina:undefined,medidas:[],dias:[]};
@@ -139,7 +145,7 @@ V.progreso=()=>{const R=D.rutina,w=peso(),h=D.perfil.alt/100,imc=w/h/h,ids=[...n
 ${m.length?`<details><summary>Ver medidas (${m.length})</summary>${m.slice().reverse().map(x=>`<div class="li"><span>${fd(x.f)}: ${x.kg?f(x.kg)+' kg':''} ${x.cin?'cintura '+f(x.cin)+' cm':''}</span><button data-a="bmed" data-v="${esc(x.id)}">Borrar</button></div>`).join('')}</details>`:''}
 <h2>Constancia</h2><p>Creatina, proteína, comida y sueño que marcas en Dieta. Cuantos más cumples, más color.</p><div class="cal">${['L','M','X','J','V','S','D'].map(x=>`<span class="dc">${x}</span>`).join('')}${dias.map(x=>`<span class="c${x.n}${x.f===iso()?' hoyc':''}${x.f>iso()?' fut':''}" title="${fd(x.f)}: ${x.n} de 4">${x.d}</span>`).join('')}</div>`};
 // Gráfica en SVG al ancho real; al tocar se ve el dato más cercano
-function grafica(id,o){const s=$(id);if(!s)return;const W=s.clientWidth,H=230,l=38,r=26,t=26,b=196,ini=+dt(o.de),fin=+dt(o.a);let a=Math.min(...o.pts.map(p=>p[1])),c=Math.max(...o.pts.map(p=>p[1]));const e=Math.max((c-a)*.18,o.min||.5);a-=e;c+=e;
+function grafica(id,o){const s=$(id);if(!s)return;const W=s.clientWidth;if(W<120)return;const H=230,l=38,r=26,t=26,b=196,ini=+dt(o.de),fin=+dt(o.a);let a=Math.min(...o.pts.map(p=>p[1])),c=Math.max(...o.pts.map(p=>p[1]));const e=Math.max((c-a)*.18,o.min||.5);a-=e;c+=e;
  const X=d=>l+(W-l-r)*(dt(d)-ini)/(fin-ini),Y=v=>b-(b-t)*(v-a)/(c-a),q=[.25,.5,1,2,2.5,5,10,20,50].find(x=>(c-a)/x<=4)||100,g=[];for(let v=Math.ceil(a/q)*q;v<=c;v+=q)g.push(v);
  const me=[];for(let d=dt(o.de);d<=dt(o.a);d.setMonth(d.getMonth()+1,1)){const x=iso(d);if(x>=o.de&&X(x)<W-r)me.push(x)}
  s.setAttribute('viewBox',`0 0 ${W} ${H}`);
@@ -202,6 +208,7 @@ function start(){head();
  db.doc('gym/menu').onSnapshot(s=>{D.menu=s.exists?s.data():null;soft()});
  for(const k of['medidas','dias'])db.collection(k).onSnapshot(s=>{D[k]=s.docs.map(d=>({...d.data(),id:d.id}));soft()});
  imgCargar().then(t=>{for(const k in t)if(CODIGOS.has(k)&&imgValida(t[k]))IMG[k]=t[k];soft()}).catch(()=>{})}
+try{const n=migra(BD);if(n!==BD)escribe(n)}catch{}
 start();
 try{navigator.storage?.persist?.()}catch{}
 if('serviceWorker'in navigator){const habia=!!navigator.serviceWorker.controller;let ya=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(habia&&!ya){ya=true;location.reload()}});navigator.serviceWorker.register('sw.js')}
