@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="description" content="Mi rutina de gimnasio por días">
-<meta name="theme-color" content="#E7E4DE">
+<meta name="description" content="Rutina de gimnasio, subidas de peso y menú">
+<meta name="theme-color" content="#F4F1EC">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Mi Gym">
@@ -14,24 +14,15 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icono-192.png">
 <link rel="apple-touch-icon" href="icono-180.png">
-<link rel="preload" href="fuentes/worksans-300.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fuentes/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
-<div class="app">
-  <header>
-    <h1>Rutina</h1>
-    <span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/></svg>3 series</span>
-    <button class="reloj" id="reloj" aria-label="Descanso de 90 segundos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg></button>
-  </header>
-  <div class="descanso" id="descanso" role="timer"><span>Descanso</span><b id="cuenta">1:30</b><button id="parar">Terminar</button></div>
-  <nav id="dias" aria-label="Días de entreno"></nav>
-  <main class="lista" id="lista"></main>
-  <footer>
-    <label class="enlace">Importar imágenes<input type="file" id="importar" accept="application/json,.json" hidden></label>
-    <p id="estado" role="status"></p>
-  </footer>
-</div>
+<header class="w"><p id="estado">24 semanas, hasta el 20 de junio</p><div class="tits"><h1 id="tit">Entreno</h1><div id="extra"><span class="pil"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/></svg>3 series</span><button class="reloj" data-a="crono" data-v="90" aria-label="Descanso de 90 segundos"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg></button></div></div>
+<div id="plan"><div id="discos" role="img" aria-label="Las 24 semanas del plan; las barras bajas son de descarga"></div><div class="fases"><span>Fuerza y volumen</span><span>Definición</span></div></div><div class="raya"></div></header>
+<main class="w" id="app"><p class="u-t28">Cargando tus datos…</p></main>
+<div id="pie"><nav id="nav" aria-label="Secciones"></nav></div>
+<div id="msg" role="status"></div>
 <noscript>Mi Gym necesita JavaScript.</noscript>
 <script src="app.js"></script>
 </body>
